@@ -44,10 +44,15 @@ h3{margin:18px 0 4px;font-size:14px}
 .pay p{margin:2px 0}ol{margin:4px 0;padding-left:22px}
 .sign{margin-top:36px;text-align:right}.sign .nm{font-weight:700}
 .add{text-align:center;padding:10px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page button.alt{color:#1d1f1b;border:1px solid #b9bfb3;background:#fff}
+button.sm{padding:3px 10px;font-size:12px;margin-left:2px}
+span[data-k]{display:inline-block;min-width:3em}
+.head span[data-k],.sign span[data-k]{min-width:0}
 @page{size:A4;margin:0}
 @media print{
  html,body{background:#fff}
- .bar,.add,.del,.np{display:none!important}
+ .bar,.add,.del,.np,.ui{display:none!important}
  .wrap{padding:0;overflow:visible}.page{box-shadow:none;margin:0}
  [contenteditable]:focus{background:none;box-shadow:none}
  [contenteditable]:empty:before{content:""}
@@ -108,9 +113,9 @@ function editor(app){
  +'<div class="head"><div><div class="brand">'+F('brand','ชื่อแบรนด์','div')+'</div>'+F('role','','div','style="color:#555"')+'</div><div class="right">'+F('email','อีเมล','div')+F('ig','LINE / IG (ถ้ามี)','div')+F('prov','จังหวัด','div')+'</div></div>'
  +'<h1>ใบเสนอราคา / Quotation</h1>'
  +'<table class="meta"><tr><td style="width:68%">เรียน/ATTENTION<br>'+F('cust','ชื่อลูกค้า / @ไอดี')+'</td><td>เลขที่/No. '+F('no','เลขที่')+'<br>วันที่/Date '+F('date','วันที่')+'</td></tr></table>'
- +'<table id="items" style="margin-top:-1.5px"><thead><tr><th style="width:8%">ลำดับ</th><th style="width:24%">ประเภทงาน</th><th>รายละเอียด</th><th style="width:9%">จำนวน</th><th style="width:17%">ราคารวม (บาท)</th></tr></thead><tbody></tbody><tfoot><tr id="r_sub"><td colspan="4" class="n">รวมค่างาน</td><td class="n" id="sub">0.00</td></tr><tr id="r_mul"><td colspan="4" class="n">ตัวคูณสิทธิ์ใช้งานเชิงพาณิชย์ × <b>'+F('mult','1')+'</b></td><td class="n" id="mulamt">0.00</td></tr><tr class="tot"><td colspan="4" class="n">ยอดรวม</td><td class="n" id="sum">0.00</td></tr><tr id="r_paid"><td colspan="4" class="n">หักมัดจำที่ชำระแล้ว</td><td class="n">'+F('paid','0.00')+'</td></tr><tr id="r_bal"><td colspan="4" class="n"><b>คงเหลือที่ต้องชำระ</b></td><td class="n" id="bal">0.00</td></tr></tfoot></table>'
+ +'<table id="items" style="margin-top:-1.5px"><thead><tr><th style="width:8%">ลำดับ</th><th style="width:24%">ประเภทงาน</th><th>รายละเอียด</th><th style="width:9%">จำนวน</th><th style="width:17%">ราคารวม (บาท)</th></tr></thead><tbody></tbody><tfoot><tr id="r_sub"><td colspan="4" class="n">รวมค่างาน</td><td class="n" id="sub">0.00</td></tr><tr id="r_mul"><td colspan="4" class="n"><span class="ui"><button class="alt sm" onclick="setM(1)">ส่วนตัว</button> <button class="alt sm" onclick="setM(2)">เชิงพาณิชย์ ×2</button> <button class="alt sm" onclick="stepM(-.5)">−</button> <button class="alt sm" onclick="stepM(.5)">+</button> </span>ตัวคูณสิทธิ์ใช้งานเชิงพาณิชย์ × <b id="mv">1</b></td><td class="n" id="mulamt">0.00</td></tr><tr class="tot"><td colspan="4" class="n">ยอดรวม</td><td class="n" id="sum">0.00</td></tr><tr id="r_paid"><td colspan="4" class="n">หักมัดจำที่ชำระแล้ว</td><td class="n">'+F('paid','0.00','span','inputmode="decimal"')+'</td></tr><tr id="r_bal"><td colspan="4" class="n"><b>คงเหลือที่ต้องชำระ</b></td><td class="n" id="bal">0.00</td></tr></tfoot></table>'
  +'<div class="add"><button class="alt" onclick="addRow()">+ เพิ่มรายการ</button></div>'
- +'<div class="pay"><h3>เงื่อนไขการชำระเงิน:</h3><p><b>ครั้งที่ 1</b> มัดจำ <b>'+F('pct','50')+'</b>% ก่อนดำเนินงาน</p><p>จำนวนเงินที่ต้องชำระ <span id="a1"></span> บาท <b id="t1"></b></p><p><b>ครั้งที่ 2</b> ชำระ <span id="p2"></span>% หลังงานเสร็จสิ้น</p><p>จำนวนเงินที่ต้องชำระ <span id="a2"></span> บาท <b id="t2"></b></p></div>'
+ +'<div class="pay"><h3>เงื่อนไขการชำระเงิน:</h3><p><b>ครั้งที่ 1</b> มัดจำ <b>'+F('pct','50','span','inputmode="decimal"')+'</b>% ก่อนดำเนินงาน</p><p>จำนวนเงินที่ต้องชำระ <span id="a1"></span> บาท <b id="t1"></b></p><p><b>ครั้งที่ 2</b> ชำระ <span id="p2"></span>% หลังงานเสร็จสิ้น</p><p>จำนวนเงินที่ต้องชำระ <span id="a2"></span> บาท <b id="t2"></b></p></div>'
  +'<h3>หมายเหตุ:</h3><ol contenteditable="true" data-k="notes" data-h="1"></ol>'
  +'<div style="margin-top:16px">กรุณาโอนเงินเข้าบัญชี<br><b>ชื่อบัญชี</b> '+F('bname','ชื่อบัญชี')+'<br><b>ธนาคาร</b> '+F('bank','ธนาคาร')+'<br><b>เลขบัญชี</b> '+F('acct','เลขที่บัญชี')+'</div>'
  +'<div class="sign">'+F('thanks','','div')+F('sign','ชื่อผู้เสนอราคา','div','class="nm"')+'<div>Illustrator Freelance</div></div></div></div>';
@@ -134,6 +139,7 @@ function calc(){
  var p=Math.min(100,num(cur.v.pct)),a1=Math.round(sum*p)/100,a2=Math.round((sum-a1)*100)/100;
  sum=Math.round(sum*100)/100;cur.t=sum;
  var sb=sub(cur),m=mult(cur),paid=num(cur.v.paid);
+ document.getElementById('mv').textContent=m;
  document.getElementById('sub').textContent=fmt(sb);
  document.getElementById('mulamt').textContent=(m>=1?'+':'')+fmt(sb*(m-1));
  document.getElementById('bal').textContent=fmt(Math.max(0,sum-paid));
@@ -143,6 +149,8 @@ function calc(){
  document.getElementById('a1').textContent=fmt(a1);document.getElementById('a2').textContent=fmt(a2);
  document.getElementById('t1').textContent=bt(a1);document.getElementById('t2').textContent=bt(a2);
 }
+function setM(x){cur.v.mult=String(Math.max(1,x));calc();queue()}
+function stepM(d){setM(mult(cur)+d)}
 function queue(){var s=document.getElementById('st');s.textContent='กำลังบันทึก...';clearTimeout(timer);timer=setTimeout(function(){cur.u=Date.now();persist();s.textContent='บันทึกแล้ว'},400)}
 window.addEventListener('hashchange',route);route();
 </script>
